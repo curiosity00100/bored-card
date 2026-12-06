@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>無聊抽卡</title>
+<style>
+:root{--bg:#eef0f7;--ink:#1d2340;--mute:#6b7194;--panel:#fff;--line:#d5d9ea;--accent:#e8476a;--c:#6b7194;--r:#3b6fe0;--e:#9a45d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#161a33;--ink:#eceefb;--mute:#9aa0c8;--panel:#20264a;--line:#343b6b;--accent:#ff6b8b;--c:#9aa0c8;--r:#6c97ff;--e:#c27bff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#161a33;--ink:#eceefb;--mute:#9aa0c8;--panel:#20264a;--line:#343b6b;--accent:#ff6b8b;--c:#9aa0c8;--r:#6c97ff;--e:#c27bff}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+nav{display:flex;gap:8px;margin-bottom:20px}
+nav button{flex:1;padding:10px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:10px;font:inherit;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:.02em}
+p.sub{color:var(--mute);margin:0 0 20px}
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.seg button{flex:1;padding:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+.seg button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+input[type=text]{width:100%;padding:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;font:inherit;margin-bottom:12px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{position:relative;background:var(--panel);border:3px solid var(--c);border-radius:20px;padding:26px 20px 22px;min-height:280px;display:flex;flex-direction:column}
+.card.rare{border-color:var(--r)}.card.epic{border-color:var(--e)}
+.card.flip{animation:flip .5s ease}
+@keyframes flip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.card.flip{animation:none}}
+.tag{position:absolute;top:-1px;right:16px;transform:translateY(-50%);background:var(--c);color:#fff;font-size:13px;padding:2px 12px;border-radius:99px}
+.rare .tag{background:var(--r)}.epic .tag{background:var(--e)}
+.dom{color:var(--mute);font-size:14px}
+.card h2{font-size:28px;line-height:1.25;margin:6px 0 10px}
+.hook{color:var(--mute);margin:0 0 auto}
+.dur{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:15px}
+.dur b{font-size:22px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;font-size:14px}
+.clock{font-size:56px;font-weight:700;text-align:center;margin:16px 0 4px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.note{color:var(--mute);font-size:14px;text-align:center;margin-top:8px}
+.emo{display:flex;gap:8px;margin:12px 0}
+.emo button{flex:1;font-size:30px;padding:10px 0;border:1px solid var(--line);background:var(--panel);border-radius:12px;cursor:pointer}
+.emo button.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+textarea{width:100%;padding:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;font:inherit;resize:vertical}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.stat div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:13px;color:var(--mute)}
+h3{margin:22px 0 10px;font-size:17px}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.row .n{width:72px;flex:none}.row .bar{flex:1}.row .t{width:48px;text-align:right;color:var(--mute);flex:none}
+.log{padding:12px 0;border-bottom:1px solid var(--line)}
+.log small{color:var(--mute)}
+body{background:linear-gradient(160deg,#e6e1ff 0%,#dcf3f0 100%) fixed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(160deg,#1a1440 0%,#0f2a3a 100%) fixed}}
+nav{background:rgba(255,255,255,.45);padding:5px;border-radius:14px;border:1px solid var(--line)}
+nav button{border:0;border-radius:10px}
+nav button.on{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px -2px rgba(35,31,74,.3)}
+h1{font-size:34px;font-weight:800;letter-spacing:.04em;text-align:center}
+p.sub{text-align:center}
+.btn{background:linear-gradient(135deg,#ff5c8a,#ff9a5c);box-shadow:0 10px 22px -8px rgba(255,92,138,.7);padding:16px;font-size:17px}
+.btn.ghost{background:transparent;box-shadow:none}
+.seg button,.emo button,.stat div{box-shadow:0 2px 8px -4px rgba(35,31,74,.25)}
+.deck{position:relative;width:180px;height:250px;margin:14px auto 30px}
+.deck i{position:absolute;inset:0;border-radius:18px;background:linear-gradient(135deg,#5b4bdb,#e04fa0);box-shadow:0 18px 30px -14px rgba(35,31,74,.55)}
+.deck i:nth-child(1){transform:rotate(-9deg) translateX(-16px);opacity:.5}
+.deck i:nth-child(2){transform:rotate(7deg) translateX(14px);opacity:.75}
+.deck i:nth-child(3){display:grid;place-items:center;font-size:66px;background-image:radial-gradient(rgba(255,255,255,.28) 2px,transparent 2.5px),linear-gradient(135deg,#5b4bdb,#e04fa0);background-size:16px 16px,auto;animation:float 3.2s ease-in-out infinite}
+.deck i:nth-child(3)::after{content:"";position:absolute;inset:10px;border:2px solid rgba(255,255,255,.7);border-radius:12px}
+@keyframes float{50%{transform:translateY(-8px) rotate(-1deg)}}
+.card{border:0;padding:0;min-height:0;overflow:hidden;border-radius:22px;box-shadow:0 0 0 3px var(--c),0 24px 40px -20px rgba(35,31,74,.5)}
+.card.rare{box-shadow:0 0 0 3px var(--r),0 24px 40px -20px rgba(59,111,224,.55)}
+.card.epic{box-shadow:0 0 0 3px var(--e),0 24px 44px -18px rgba(154,69,214,.65)}
+.art{position:relative;height:140px;display:grid;place-items:center;font-size:70px;overflow:hidden}
+.art{filter:none}
+.card.c .art{background:linear-gradient(135deg,#b8f0e0,#a9d4ff)}
+.card.rare .art{background:linear-gradient(135deg,#8fb4ff,#b79bff)}
+.card.epic .art{background:conic-gradient(from 200deg at 50% 60%,#ff7ac6,#ffd36e,#6ee7ff,#b57bff,#ff7ac6)}
+.card.epic .art::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-100%);animation:sheen 3.5s ease-in-out infinite}
+@keyframes sheen{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.card.epic .art::after,.deck i:nth-child(3){animation:none}}
+.art .tag{top:12px;right:12px;transform:none;background:rgba(255,255,255,.88);color:#231f4a;font-weight:700}
+.bd{padding:16px 20px 20px;display:flex;flex-direction:column;flex:1}
+.card h2{font-size:26px}
+.clock{font-size:68px;font-weight:800;margin:22px 0 8px}
+.bar{height:10px}
+.bar i{background:linear-gradient(90deg,#ff5c8a,#ff9a5c)}
+.links a.w{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<nav><button id="t-draw">抽卡</button><button id="t-log">收藏</button><button id="t-lang" style="flex:0 0 64px" aria-label="Language">EN</button></nav>
+<div id="app"></div>
+</main>
+<script>
+var TOPICS=[
+["章魚為什麼有三顆心臟","生物","c","三顆心臟、藍色血液，牠們的身體構造到底怎麼運作？"],
+["為什麼貓會呼嚕","生物","c","呼嚕聲的頻率據說和傷口癒合有關，真的嗎？"],
+["深海的發光生物","生物","r","在完全黑暗的深海，發光是溝通、獵食還是求生？"],
+["水熊蟲的不死之身","生物","e","太空、輻射、脫水都殺不死牠，祕密在哪裡？"],
+["黑洞是怎麼被拍到的","宇宙","r","一張模糊的甜甜圈照片背後，是全球望遠鏡的合作。"],
+["為什麼天空是藍色的","宇宙","c","日落卻是紅色，光到底發生了什麼事？"],
+["旅行者一號現在在哪","宇宙","r","1977年出發的探測器，至今還在傳訊號。"],
+["費米悖論","宇宙","e","宇宙這麼大，為什麼我們沒遇到外星人？"],
+["羅馬混凝土為什麼千年不壞","歷史","r","現代水泥幾十年就裂，古羅馬碼頭卻還在。"],
+["圖靈如何破解恩尼格瑪","歷史","r","一場靠數學與機器贏下的戰爭。"],
+["絲路上流通的不只是絲綢","歷史","c","商品、宗教、疾病與技術，怎麼跟著駱駝走遍歐亞？"],
+["鄭和下西洋的船有多大","歷史","c","寶船到底有多大，學界還在爭論。"],
+["為什麼會有時差","地理","c","全球時區是怎麼被畫出來的？"],
+["死海為什麼讓人浮起來","地理","c","鹽度高到什麼程度，生物都活不了？"],
+["亞特蘭提斯傳說的起點","地理","r","一個哲學家的故事，如何變成千年謎團？"],
+["為什麼會打哈欠會傳染","心理","c","同理心、體溫、還是無聊？研究還沒有定論。"],
+["錨定效應","心理","c","為什麼商店愛標原價再劃掉？"],
+["史丹佛監獄實驗的爭議","心理","r","著名實驗後來被質疑哪些地方？"],
+["平行世界是科幻還是物理","物理","e","多重宇宙詮釋到底在說什麼？"],
+["為什麼冰會浮在水上","物理","c","大多數物質固態比液態重，水卻相反。"],
+["量子糾纏沒有超光速通訊","物理","e","為什麼愛因斯坦說它是鬼魅般的超距作用？"],
+["咖啡是怎麼傳遍世界的","食物","c","從衣索比亞山羊傳說到全球咖啡館。"],
+["泡麵的發明故事","食物","c","安藤百福如何做出第一包泡麵？"],
+["發酵：味道的魔法","食物","r","醬油、起司、泡菜，背後都是微生物。"],
+["為什麼辣是痛覺不是味覺","食物","c","辣椒素騙過了你的身體什麼感受器？"],
+["巴哈的賦格怎麼運作","音樂","r","同一段旋律如何疊成一座建築？"],
+["為什麼有些歌會一直在腦中循環","音樂","c","「耳蟲」現象的研究。"],
+["五聲音階為何全世界都有","音樂","r","不同文化各自發展卻很相近，為什麼？"],
+["摩斯密碼的設計邏輯","科技","c","為什麼 E 只有一個點？"],
+["網路封包旅行記","科技","r","你傳一張圖，它如何穿越半個地球？"],
+["QR Code 為什麼歪著也能掃","科技","r","三個角落方塊的巧妙設計。"],
+["為什麼電腦用二進位","科技","c","從開關到晶片，歷史上的選擇與理由。"],
+["圖書館的分類法","文化","c","杜威十進位和中國圖書分類法的差異。"],
+["世界各地的新年習俗","文化","c","吃什麼、跳什麼、放什麼，各有淵源。"],
+["幽默為什麼好笑","文化","r","笑話的結構，學者怎麼拆解它？"],
+["睡眠的各個階段","健康","c","快速動眼期為什麼和做夢有關？"],
+["為什麼會暈車","健康","c","眼睛和內耳吵架的結果。"],
+["拖延的科學","健康","r","不是懶，而是情緒調節問題？"],
+["費曼學習法","學習","c","用說給別人聽的方式找出自己哪裡不懂。"],
+["間隔重複記憶法","學習","r","忘記曲線與複習時間點的設計。"],
+["為什麼蜜蜂跳舞","生物","r","搖擺舞如何傳達花蜜的方向與距離？"],
+["宇宙中最冷與最熱的地方","宇宙","e","絕對零度與普朗克溫度，兩端的極限。"]
+];
+var DURS=[5,10,15,20,30,45];
+var RN={c:"普通",r:"稀有",e:"傳說"};
+var ICON={"生物":"🐙","宇宙":"🪐","歷史":"🏛️","地理":"🌍","心理":"🧠","物理":"⚛️","食物":"🍜","音樂":"🎼","科技":"💾","文化":"🎭","健康":"🌙","學習":"📚","自訂":"✨"};
+var EN=[
+["Why octopuses have three hearts","Three hearts and blue blood: how does their body actually work?","Octopus|Cephalopod|Hemocyanin"],
+["Why cats purr","Purring frequencies are said to help healing. Is that true?","Purr|Cat"],
+["Bioluminescence in the deep sea","In total darkness, is glowing for signaling, hunting or survival?","Bioluminescence|Deep-sea fish"],
+["Tardigrades: nearly indestructible","Space, radiation, drying out: none of it kills them. What's the secret?","Tardigrade|Cryptobiosis"],
+["How we photographed a black hole","A blurry donut photo built on a worldwide telescope collaboration.","Event Horizon Telescope|Black hole|Messier 87"],
+["Why the sky is blue","Yet sunsets are red. What is the light doing?","Rayleigh scattering|Diffuse sky radiation"],
+["Where is Voyager 1 now?","Launched in 1977 and still sending signals.","Voyager 1|Voyager Golden Record"],
+["The Fermi paradox","The universe is huge. Why haven't we met any aliens?","Fermi paradox|Drake equation"],
+["Why Roman concrete lasts millennia","Modern cement cracks in decades; Roman harbors still stand.","Roman concrete|Pozzolana"],
+["How Turing cracked Enigma","A war won with math and machines.","Enigma machine|Alan Turing|Bletchley Park"],
+["The Silk Road carried more than silk","Goods, religions, diseases and technology crossed Eurasia.","Silk Road|Zhang Qian"],
+["How big were Zheng He's ships?","The size of the treasure ships is still debated by scholars.","Zheng He|Treasure ship"],
+["Why time zones exist","How were the world's time zones drawn?","Time zone|Greenwich Mean Time"],
+["Why you float in the Dead Sea","How salty is it, and why can almost nothing live there?","Dead Sea|Salinity"],
+["Where the Atlantis legend began","How did a philosopher's story become a thousand-year mystery?","Atlantis|Plato"],
+["Why yawns are contagious","Empathy, body temperature or boredom? Research is still undecided.","Yawn|Empathy"],
+["The anchoring effect","Why do shops show the original price and cross it out?","Anchoring effect|Cognitive bias"],
+["The Stanford prison experiment controversy","Which parts of the famous experiment were later questioned?","Stanford prison experiment|Philip Zimbardo"],
+["Parallel worlds: sci-fi or physics?","What does the many-worlds interpretation actually claim?","Many-worlds interpretation|Multiverse"],
+["Why ice floats on water","Most solids are denser than their liquids. Water is the opposite.","Ice|Hydrogen bond"],
+["Entanglement can't send signals faster than light","Why did Einstein call it spooky action at a distance?","Quantum entanglement|Bell's theorem"],
+["How coffee conquered the world","From the Ethiopian goat legend to cafés everywhere.","Coffee|Coffeehouse"],
+["The invention of instant noodles","How did Momofuku Ando make the first pack?","Instant noodles|Momofuku Ando"],
+["Fermentation: the magic of flavor","Soy sauce, cheese, kimchi: microbes behind them all.","Fermentation in food processing|Lactic acid bacteria|Soy sauce"],
+["Why spicy is pain, not taste","Which receptors does capsaicin trick in your body?","Capsaicin|TRPV1"],
+["How a Bach fugue works","How does one melody stack into a building?","Fugue|Johann Sebastian Bach|Counterpoint"],
+["Why songs loop in your head","Research on the earworm phenomenon.","Earworm|Music psychology"],
+["Why pentatonic scales are everywhere","Cultures developed them separately, yet they sound alike. Why?","Pentatonic scale|Musical scale"],
+["Design logic of Morse code","Why does E get just one dot?","Morse code|Samuel Morse"],
+["The journey of a network packet","When you send a photo, how does it cross half the planet?","Packet switching|Internet protocol suite"],
+["Why a tilted QR code still scans","The clever design of the three corner squares.","QR code|Error correction code"],
+["Why computers use binary","From switches to chips: the history and the reasons.","Binary number|Boolean algebra"],
+["How libraries classify books","Dewey Decimal versus the Chinese Library Classification.","Dewey Decimal Classification|Library classification"],
+["New Year customs around the world","What to eat, dance and set off, each with its origin.","Lunar New Year|New Year"],
+["Why things are funny","The structure of a joke and how scholars dissect it.","Humour|Joke"],
+["The stages of sleep","Why is REM sleep linked to dreaming?","Sleep|Rapid eye movement sleep"],
+["Why you get carsick","Your eyes and inner ear disagree.","Motion sickness|Vestibular system"],
+["The science of procrastination","Not laziness, but emotion regulation?","Procrastination|Emotional self-regulation"],
+["The Feynman technique","Explain it to someone else to find what you don't understand.","Feynman technique|Richard Feynman"],
+["Spaced repetition","The forgetting curve and when to review.","Spaced repetition|Forgetting curve"],
+["Why bees dance","How does the waggle dance signal nectar direction and distance?","Waggle dance|Karl von Frisch"],
+["The coldest and hottest places in the universe","Absolute zero and the Planck temperature: the two extremes.","Absolute zero|Planck temperature"]];
+var DEN={"生物":"Biology","宇宙":"Space","歷史":"History","地理":"Geography","心理":"Psychology","物理":"Physics","食物":"Food","音樂":"Music","科技":"Tech","文化":"Culture","健康":"Health","學習":"Learning","自訂":"Custom"};
+var TR={};for(var i=0;i<TOPICS.length;i++)TR[TOPICS[i][0]]={t:EN[i][0],h:EN[i][1],k:EN[i][2].split("|")};
+var L="zh";try{L=localStorage.getItem("boredom-lang")||(navigator.language&&navigator.language.indexOf("zh")===0?"zh":"en")}catch(e){}
+var UI={zh:{nav_draw:"抽卡",nav_log:"收藏",title:"無聊抽卡",sub:"抽一個主題，研究一小段時間，留下紀錄。",m_kw:"指定關鍵字",m_rd:"完全隨機",ph:"輸入關鍵字，例如：宇宙、食物、音樂（可留空）",rdHint:"不知道要做什麼？直接抽。",go:"抽一張",gd:"抽研究時長",dur:"研究時間",min:"分鐘",st:"開始研究",st15:"直接開始（15 分鐘）",re:"換一張",en:"結束研究",doneT:"研究完成",feel:"這張卡的感覺？",learn:"用一句話寫下你學到什麼：",notePh:"例如：原來章魚的血液含銅，所以是藍色",sv:"存進收藏",s1:"累積研究",s2:"完成張數",s3:"抽後開始率",empty:"還沒有紀錄。抽一張卡，研究完就會出現在這裡。",h1:"研究過的領域",h2:"歷史紀錄",over:"超時了，但你還在研究，很好",r_c:"普通",r_r:"稀有",r_e:"傳說",custom:"你指定的主題，自己決定要挖多深。"},
+en:{nav_draw:"Draw",nav_log:"Collection",title:"Boredom Cards",sub:"Draw a topic, research it for a while, keep a record.",m_kw:"Keyword",m_rd:"Fully random",ph:"Enter a keyword, e.g. space, food, music (optional)",rdHint:"No idea what to do? Just draw.",go:"Draw a card",gd:"Draw research time",dur:"Research time",min:"minutes",st:"Start researching",st15:"Start now (15 min)",re:"Draw another",en:"Finish",doneT:"Research complete",feel:"How was this card?",learn:"Write one sentence about what you learned:",notePh:"e.g. Octopus blood contains copper, which makes it blue",sv:"Save to collection",s1:"Total research",s2:"Cards done",s3:"Start rate",empty:"No records yet. Draw a card and finish researching to see it here.",h1:"Domains explored",h2:"History",over:"Over time, but you're still going. Nice.",r_c:"Common",r_r:"Rare",r_e:"Legendary",custom:"A topic you chose. You decide how deep to go."}};
+function tx(k){return UI[L][k]}
+function rn(r){return tx("r_"+r)}
+function X(c){
+  if(L==="zh")return{t:c.t,d:c.d,h:c.h||tx("custom"),k:KW[c.t]||[c.t]};
+  var x=TR[c.t];
+  if(!x)return{t:c.t,d:DEN[c.d]||c.d,h:tx("custom"),k:[c.t]};
+  return{t:x.t,d:DEN[c.d]||c.d,h:x.h,k:x.k};
+}
+var S=load();
+var mode="kw",cur=null,dur=null,view="draw",emo=null,tick=null,flip=false;
+function load(){try{var v=JSON.parse(localStorage.getItem("boredom-v1"));if(v&&v.history)return v}catch(e){}return{history:[],draws:0,started:0,active:null}}
+function save(){try{localStorage.setItem("boredom-v1",JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function fmt(sec){var m=Math.floor(sec/60),s=sec%60;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s}
+function fmtMin(sec){var m=Math.round(sec/60);if(L==="en")return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min";if(m<60)return m+" 分";return Math.floor(m/60)+" 小時 "+(m%60)+" 分"}
+function draw(){
+  var kw=($("kw")||{}).value||"";kw=kw.trim();var kl=kw.toLowerCase();
+  var pool=TOPICS;
+  if(mode==="kw"&&kw){
+    var m=TOPICS.filter(function(q){var x=TR[q[0]];return (q[0]+q[1]+q[3]+(KW[q[0]]||[]).join("")+x.t+x.h+x.k.join("")+DEN[q[1]]).toLowerCase().indexOf(kl)>-1});
+    if(m.length)pool=m;else{cur={t:kw,d:"自訂",r:"r",h:""};finish0();return}
+  }
+  var roll=Math.random(),want=roll<.65?"c":roll<.93?"r":"e";
+  var sub=pool.filter(function(q){return q[2]===want});
+  var q=pick(sub.length?sub:pool);
+  cur={t:q[0],d:q[1],r:q[2],h:q[3]};finish0();
+}
+function finish0(){dur=null;S.draws++;save();view="card";flip=true;render()}
+function drawDur(){dur=pick(DURS);render()}
+var KW={"章魚為什麼有三顆心臟":["章魚","頭足綱","血藍蛋白"],"為什麼貓會呼嚕":["呼嚕","貓"],"深海的發光生物":["生物發光","深海魚"],"水熊蟲的不死之身":["緩步動物","隱生"],"黑洞是怎麼被拍到的":["事件視界望遠鏡","黑洞","M87"],"為什麼天空是藍色的":["瑞利散射","大氣散射"],"旅行者一號現在在哪":["旅行者1號","旅行者金唱片"],"費米悖論":["費米悖論","德雷克方程"],"羅馬混凝土為什麼千年不壞":["羅馬混凝土","火山灰"],"圖靈如何破解恩尼格瑪":["恩尼格瑪密碼機","艾倫·圖靈","布萊切利園"],"絲路上流通的不只是絲綢":["絲綢之路","張騫"],"鄭和下西洋的船有多大":["鄭和下西洋","寶船"],"為什麼會有時差":["時區","格林威治標準時間"],"死海為什麼讓人浮起來":["死海","鹽度"],"亞特蘭提斯傳說的起點":["亞特蘭提斯","柏拉圖"],"為什麼會打哈欠會傳染":["打哈欠","同理心"],"錨定效應":["錨定效應","認知偏誤"],"史丹佛監獄實驗的爭議":["史丹佛監獄實驗","菲利普·津巴多"],"平行世界是科幻還是物理":["多世界詮釋","平行宇宙"],"為什麼冰會浮在水上":["冰","氫鍵"],"量子糾纏沒有超光速通訊":["量子糾纏","貝爾不等式"],"咖啡是怎麼傳遍世界的":["咖啡","咖啡館"],"泡麵的發明故事":["泡麵","安藤百福"],"發酵：味道的魔法":["發酵","乳酸菌","醬油"],"為什麼辣是痛覺不是味覺":["辣椒素","辣椒"],"巴哈的賦格怎麼運作":["賦格","約翰·塞巴斯蒂安·巴赫","對位法"],"為什麼有些歌會一直在腦中循環":["耳蟲","音樂認知"],"五聲音階為何全世界都有":["五聲音階","音階"],"摩斯密碼的設計邏輯":["摩斯電碼","塞繆爾·摩爾斯"],"網路封包旅行記":["封包交換","TCP/IP協議族"],"QR Code 為什麼歪著也能掃":["QR碼","糾錯碼"],"為什麼電腦用二進位":["二進位","布林代數"],"圖書館的分類法":["杜威十進制圖書分類法","中國圖書館分類法"],"世界各地的新年習俗":["春節","新年"],"幽默為什麼好笑":["幽默","笑話"],"睡眠的各個階段":["睡眠","快速動眼期"],"為什麼會暈車":["暈動症","前庭系統"],"拖延的科學":["拖延","情緒調節"],"費曼學習法":["費曼技巧","理察·費曼"],"間隔重複記憶法":["間隔重複","遺忘曲線"],"為什麼蜜蜂跳舞":["蜜蜂舞蹈","蜜蜂"],"宇宙中最冷與最熱的地方":["絕對零度","普朗克溫度"]};
+function links(c){var x=X(c),h='',e=encodeURIComponent(x.t),w=L==="en"?"en":"zh";
+  x.k.forEach(function(k){h+='<a class="w" href="https://'+w+'.wikipedia.org/wiki/Special:Search?search='+encodeURIComponent(k)+'&go=Go" target="_blank" rel="noopener">📖 '+esc(k)+'</a>'});
+  return h+'<a href="https://www.youtube.com/results?search_query='+e+'" target="_blank" rel="noopener">YouTube</a><a href="https://www.google.com/search?q='+e+'" target="_blank" rel="noopener">Google</a>'}
+function cardHtml(c,extra){var x=X(c);return '<div class="card '+c.r+(flip?' flip':'')+'"><div class="art"><span class="tag">'+rn(c.r)+'</span>'+(ICON[c.d]||"🎴")+'</div><div class="bd"><span class="dom">'+esc(x.d)+'</span><h2>'+esc(x.t)+'</h2><p class="hook">'+esc(x.h)+'</p>'+(extra||"")+'</div></div>'}
+function start(){
+  S.started++;S.active={c:cur,min:dur||15,at:Date.now()};save();view="run";render();
+}
+function elapsed(){return Math.max(0,Math.floor((Date.now()-S.active.at)/1000))}
+function updateRun(){
+  if(!S.active)return;var e=elapsed(),tot=S.active.min*60,left=tot-e;
+  var c=$("clock"),b=$("bar"),n=$("note");
+  if(!c)return;
+  c.textContent=left>=0?fmt(left):"+"+fmt(-left);
+  b.style.width=Math.min(100,e/tot*100)+"%";
+  n.textContent=left>=0?(L==="en"?"Researched "+fmt(e)+" · keeps counting while you're away":"已研究 "+fmt(e)+"，離開頁面也會繼續計時"):tx("over");
+}
+function stop(){view="done";emo=null;render()}
+function save1(){
+  var note=document.getElementById("note-in").value.trim();
+  S.history.unshift({t:S.active.c.t,d:S.active.c.d,r:S.active.c.r,sec:elapsed(),plan:S.active.min,emo:emo,note:note,at:Date.now()});
+  S.active=null;save();cur=null;view="log";render();
+}
+function setTab(){document.getElementById("t-draw").className=view==="log"?"":"on";document.getElementById("t-log").className=view==="log"?"on":""}
+function render(){
+  clearInterval(tick);var a=$("app"),h="";
+  if(S.active&&view!=="done"&&view!=="log")view="run";
+  if(view==="draw"){
+    h='<h1>'+tx("title")+'</h1><p class="sub">'+tx("sub")+'</p><div class="deck"><i></i><i></i><i>🎴</i></div>'+
+    '<div class="seg"><button id="m-kw" class="'+(mode==="kw"?"on":"")+'">'+tx("m_kw")+'</button><button id="m-rd" class="'+(mode==="rd"?"on":"")+'">'+tx("m_rd")+'</button></div>'+
+    (mode==="kw"?'<input type="text" id="kw" placeholder="'+esc(tx("ph"))+'" autocomplete="off">':'<p class="note" style="text-align:left">'+tx("rdHint")+'</p>')+
+    '<button class="btn" id="go">'+tx("go")+'</button>';
+  }else if(view==="card"){
+    h=cardHtml(cur,(dur?'<div class="dur">'+tx("dur")+' <b>'+dur+'</b> '+tx("min")+'</div>':'')+'<div class="links">'+links(cur)+'</div>');flip=false;
+    h+=(dur?'':'<button class="btn ghost" id="gd">'+tx("gd")+'</button>')+'<button class="btn" id="st">'+(dur?tx("st"):tx("st15"))+'</button><button class="btn ghost" id="re">'+tx("re")+'</button>';
+  }else if(view==="run"){
+    var c=S.active.c;
+    h=cardHtml(c,'<div class="links">'+links(c)+'</div>')+'<div class="clock" id="clock"></div><div class="bar"><i id="bar"></i></div><div class="note" id="note"></div><button class="btn" id="en">'+tx("en")+'</button>';
+  }else if(view==="done"){
+    h='<h1>'+tx("doneT")+'</h1><p class="sub">'+(L==="en"?"You researched for ":"你研究了 ")+fmtMin(elapsed())+(L==="en"?": ":"：")+esc(X(S.active.c).t)+'</p><p>'+tx("feel")+'</p><div class="emo">'+["😴","🙂","😮","🤯"].map(function(e){return '<button data-e="'+e+'" class="'+(emo===e?"on":"")+'">'+e+'</button>'}).join("")+'</div><p>'+tx("learn")+'</p><textarea id="note-in" rows="3" placeholder="'+esc(tx("notePh"))+'"></textarea><button class="btn" id="sv">'+tx("sv")+'</button>';
+  }else{
+    var tot=0,by={};S.history.forEach(function(x){tot+=x.sec;by[x.d]=(by[x.d]||0)+x.sec});
+    var doms=Object.keys(by).sort(function(a,b){return by[b]-by[a]}),mx=doms.length?by[doms[0]]:1;
+    var rate=S.draws?Math.round(S.started/S.draws*100):0;
+    h='<div class="stat"><div><b>'+fmtMin(tot)+'</b><span>'+tx("s1")+'</span></div><div><b>'+S.history.length+'</b><span>'+tx("s2")+'</span></div><div><b>'+rate+'%</b><span>'+tx("s3")+'</span></div></div>';
+    if(!S.history.length)h+='<p class="sub">'+tx("empty")+'</p>';
+    else{
+      h+='<h3>'+tx("h1")+'</h3>'+doms.map(function(d){return '<div class="row"><span class="n">'+esc(L==="en"?(DEN[d]||d):d)+'</span><div class="bar"><i style="width:'+(by[d]/mx*100)+'%"></i></div><span class="t">'+fmtMin(by[d])+'</span></div>'}).join("");
+      h+='<h3>'+tx("h2")+'</h3>'+S.history.map(function(x){var y=X(x);return '<div class="log"><b>'+esc(x.emo||"")+" "+esc(y.t)+'</b> <small>'+esc(y.d)+'・'+rn(x.r)+'・'+fmtMin(x.sec)+'</small>'+(x.note?'<div>'+esc(x.note)+'</div>':'')+'</div>'}).join("");
+    }
+  }
+  a.innerHTML=h;
+  $("t-draw").textContent=tx("nav_draw");$("t-log").textContent=tx("nav_log");$("t-lang").textContent=L==="en"?"中文":"EN";
+  document.documentElement.lang=L==="en"?"en":"zh-Hant";document.title=tx("title");
+  setTab();bind();
+  if(view==="run"){updateRun();tick=setInterval(updateRun,1000)}
+}
+function $(i){return document.getElementById(i)}
+function bind(){
+  if($("m-kw"))$("m-kw").onclick=function(){mode="kw";render()};
+  if($("m-rd"))$("m-rd").onclick=function(){mode="rd";render()};
+  if($("go"))$("go").onclick=draw;
+  if($("kw"))$("kw").onkeydown=function(e){if(e.key==="Enter")draw()};
+  if($("gd"))$("gd").onclick=drawDur;
+  if($("st"))$("st").onclick=start;
+  if($("re"))$("re").onclick=function(){view="draw";cur=null;render()};
+  if($("en"))$("en").onclick=stop;
+  if($("sv"))$("sv").onclick=save1;
+  var eb=document.querySelectorAll(".emo button");
+  for(var i=0;i<eb.length;i++)eb[i].onclick=function(){emo=this.getAttribute("data-e");var n=$("note-in")?$("note-in").value:"";render();$("note-in").value=n};
+}
+$("t-draw").onclick=function(){if(view==="log")view=S.active?"run":(cur?"card":"draw");render()};
+$("t-log").onclick=function(){view="log";render()};
+$("t-lang").onclick=function(){L=L==="en"?"zh":"en";try{localStorage.setItem("boredom-lang",L)}catch(e){}render()};
+document.addEventListener("visibilitychange",function(){if(!document.hidden)updateRun()});
+render();
+</script>
+</body>
+</html>
